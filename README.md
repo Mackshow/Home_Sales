@@ -1,34 +1,19 @@
-Home Sales Analysis using PySpark
-This repository contains a Jupyter Notebook (Home_Sales.ipynb) which performs analysis on home sales data using PySpark SQL. The notebook addresses the following tasks:
+# Home Sales Analysis with PySpark
 
-File Renaming and Importing Dependencies:
+This project uses Spark SQL to analyze 33,287 home sales and test how data storage and caching affect query time. The notebook calculates average sale prices by sale year, year built, and property features, then benchmarks one query across three ways of reading the same data.
 
-Renamed the Home_Sales_starter_code.ipynb file to Home_Sales.ipynb.
-Imported necessary PySpark SQL functions.
-Data Loading and Temporary Table Creation:
+## Benchmark results
 
-Read the home_sales_revised.csv data into a Spark DataFrame.
-Created a temporary table named home_sales.
-Analytical Queries:
+The benchmark groups homes by view rating, keeps ratings with an average sale price of at least $350,000, and sorts by rating. All three versions returned the same 50 rows, in the same order.
 
-Calculated the average price for a four-bedroom house sold for each year.
-Determined the average price of a home for each year it was built, with specific criteria.
-Computed the average price of a home per "view" rating having an average home price greater than or equal to $350,000.
-Performance Optimization:
+| Data source | Median query time |
+| --- | ---: |
+| Uncached CSV | 224 ms |
+| Parquet partitioned by year built | 197 ms |
+| Cached CSV | 153 ms |
 
-Cached the temporary table home_sales to improve query performance.
-Checked if the table was cached.
-Ran the analytical query again using the cached data to compare runtime.
-Data Partitioning and Optimization:
+Caching reduced median query time by about 32% compared with uncached CSV. These are local results from six timed runs per version after warm-up using PySpark 4.0.1 with two worker threads. The timings exclude cache creation and Parquet conversion. The query does not filter by year built, so this test does not isolate the benefit of partitioning.
 
-Partitioned the data by the date_built field and saved it in Parquet format.
-Created a temporary table for the parquet data.
-Ran the analytical query on the parquet data to evaluate performance.
-Uncaching and Verification:
+## Run the notebook
 
-Uncached the home_sales temporary table.
-Verified that the table was uncached using PySpark.
-Notebook Management:
-
-Saved the notebook.
-Downloaded and uploaded the Home_Sales.ipynb file to the "Home_Sales" GitHub repository.
+Open [Home_Sales.ipynb](Home_Sales.ipynb) in Jupyter with Java, PySpark 4.0.1, and `findspark` installed. If `findspark` can’t locate Spark, set `SPARK_HOME` to your Spark installation. Run the cells in order. The notebook fetches the coursework CSV from Amazon S3 and writes the Parquet output to `p_home_sales`. It includes a single timed pass per version; the table above comes from a separate repeated benchmark.
